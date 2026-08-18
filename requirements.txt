@@ -1,0 +1,5 @@
+# 运行时 + 打包。打现场 exe 请用干净 .venv-pack，不要用日常 .venv。
+PyQt6==6.8.1
+pandas==3.0.3
+openpyxl==3.1.5
+pyinstaller==6.21.0

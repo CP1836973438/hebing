@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+
+# Local envs & pack output (do not commit)
+.venv/
+.venv-pack/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.bak

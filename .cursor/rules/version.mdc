@@ -1,0 +1,19 @@
+---
+description: hebing 产品版号真源与打包暴露点
+alwaysApply: true
+---
+
+# 项目版本管理（hebing）
+
+格式：`主版本.次版本.补丁号` 三段（如 `1.0.0`），与全局母版一致。GitHub 标签为 `v` + 同一串（`v1.0.0`）。可交付变更后按全局规则递增档位，并同步下列暴露点。`hb_file_info.txt` 的 `filevers` / `prodvers` 第四段固定 `0`。
+
+| 优先级 | 文件/位置 | 说明 |
+|--------|-----------|------|
+| 1 | `version.py` → `__version__` | **唯一真源** |
+| 2 | `hb_file_info.txt` | PyInstaller `version=` → exe 文件属性（须与真源一致） |
+| 3 | QML UI（`MainVM.title` / `appVm`） | 从 `__version__` 读取，禁止硬编码 |
+| 4 | `Excel多副表智能整合系统.spec` | `version='hb_file_info.txt'`、`icon='hb.ico'`、`datas` 含 `qml/` |
+
+更新版号时：先改 `version.py`，再同步 `hb_file_info.txt` 中的 `filevers` / `prodvers` / `FileVersion` / `ProductVersion`。
+
+**文档**：版号变更后须在 `docs/CHANGELOG.md` 追加对应章节（见 `docs.mdc`）。

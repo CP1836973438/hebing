@@ -1,0 +1,30 @@
+---
+description: 每次可交付改进须同步补充项目文档
+alwaysApply: true
+---
+
+# 文档同步（小文）
+
+**任何可交付代码/UI/打包变更完成后**，须同步文档，不可只改代码。
+
+## 必做
+
+1. **`docs/CHANGELOG.md`**：在顶部追加与当前 `__version__` 对应的一节（Added / Changed / Fixed / Docs）
+2. **版号**：按 `version.mdc` 更新 `version.py` 与 `hb_file_info.txt`
+3. **结构或架构变化**：更新 `docs/ARCHITECTURE.md`；重要取舍新增 `docs/ADR/NNNN-*.md`
+4. **入口/目录变化**：更新根目录 `README.md`
+
+## 建议写法
+
+- CHANGELOG 写清「做了什么」和必要时「为什么」
+- ADR 写清背景、决策、后果
+- 通信流中的关键架构决策由小文归档到 ADR
+
+## 文档索引
+
+| 路径 | 用途 |
+|------|------|
+| `README.md` | 项目总览与运行/打包 |
+| `docs/CHANGELOG.md` | 版本变更 |
+| `docs/ARCHITECTURE.md` | 架构 |
+| `docs/ADR/` | 架构决策记录 |
