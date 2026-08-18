@@ -134,6 +134,8 @@ Window {
                                 model: previewVm.treeModel
                                 spacing: 1
                                 property real keepY: 0
+                                HoverHandler { id: treeHover }
+                                ScrollBar.vertical: HoverScrollBar { areaHovered: treeHover.hovered }
 
                                 Connections {
                                     target: previewVm.treeModel
@@ -160,13 +162,29 @@ Window {
                                     required property bool checked
                                     required property bool partial
                                     required property int indent
+                                    readonly property bool isCurrent: treeRow.kind === "sheet"
+                                        && treeRow.path === previewVm.currentPath
+                                        && treeRow.sheet === previewVm.currentSheet
                                     width: treeView.width
                                     height: 30
                                     radius: 4
-                                    color: sheetArea.containsMouse ? Theme.accentSoft : "transparent"
+                                    color: treeRow.isCurrent ? Theme.accentSoft
+                                         : (sheetArea.containsMouse ? Qt.rgba(0, 0.44, 0.89, 0.06) : "transparent")
                                     Behavior on color { ColorAnimation { duration: 100 } }
                                     scale: sheetArea.pressed ? 0.99 : 1
                                     Behavior on scale { NumberAnimation { duration: 70 } }
+
+                                    Rectangle {
+                                        width: 3
+                                        height: parent.height - 8
+                                        radius: 1.5
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 2
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: Theme.accent
+                                        opacity: treeRow.isCurrent ? 1 : 0
+                                        Behavior on opacity { NumberAnimation { duration: 100 } }
+                                    }
 
                                     RowLayout {
                                         anchors.fill: parent
@@ -205,6 +223,7 @@ Window {
                                                     text: treeRow.label
                                                     font.family: Theme.fontFamily
                                                     font.pixelSize: 11
+                                                    font.bold: treeRow.isCurrent
                                                     color: treeRow.kind === "error" ? "#FF3B30" : Theme.text
                                                     elide: Text.ElideRight
                                                 }
@@ -270,6 +289,8 @@ Window {
                                 model: previewVm.commonColumnModel
                                 spacing: 2
                                 property real keepY: 0
+                                HoverHandler { id: commonHover }
+                                ScrollBar.vertical: HoverScrollBar { areaHovered: commonHover.hovered }
                                 Connections {
                                     target: previewVm.commonColumnModel
                                     function onModelAboutToBeReset() {

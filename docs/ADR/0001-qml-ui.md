@@ -22,7 +22,7 @@
 
 ## 后果
 
-- 入口改为 `QQmlApplicationEngine`；旧 `ui/main_window.py` / `preview_dialog.py` 不再作为入口
+- 入口改为 `QQmlApplicationEngine`；旧 Widgets 入口文件已删除（`ui/main_window.py` / `preview_dialog.py` / `styles.py` / `widgets.py`）
 - 须打包 `qml/`；须设置 `QT_QUICK_CONTROLS_STYLE=Basic`
 - 模型必须 `pyqtProperty` 暴露，否则 QML 侧空白
 

@@ -4,6 +4,21 @@
 
 ---
 
+## [2.2.0] — 2026-08-18
+
+### Added
+- 预览「文件/副表」：当前正在看的副表高亮（底色 + 左侧条）。
+- 主窗文件列表、预览文件/副表、共有列：悬停显示滚动条，移开隐藏。
+
+### Fixed
+- 添加/移除/调序文件后列表不再被拉回顶部。
+
+### Changed
+- 打包不再 `collect_all` pandas/numpy/openpyxl，去掉无效的 QtQuickControls2，减小体积与耗时。
+
+### Docs
+- 删除已迁 QML 后残留的 Widgets 入口（`ui/main_window.py` 等）。
+
 ## [2.1.0] — 2026-08-18
 
 ### Fixed

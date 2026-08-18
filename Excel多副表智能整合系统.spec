@@ -1,20 +1,11 @@
 # -*- mode: python ; coding: utf-8 -*-
-from PyInstaller.utils.hooks import collect_all
 
 datas = [('hb.ico', '.'), ('qml', 'qml')]
 binaries = []
 hiddenimports = [
     'PyQt6.QtQml',
     'PyQt6.QtQuick',
-    'PyQt6.QtQuickControls2',
 ]
-tmp_ret = collect_all('openpyxl')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
-tmp_ret = collect_all('pandas')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
-tmp_ret = collect_all('numpy')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
-
 
 a = Analysis(
     ['main.py'],
@@ -25,7 +16,10 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=['tkinter', 'unittest', 'pydoc', 'IPython', 'jupyter'],
+    excludes=[
+        'tkinter', 'unittest', 'pydoc', 'IPython', 'jupyter',
+        'pytest', 'numpy.tests', 'pandas.tests',
+    ],
     noarchive=False,
     optimize=0,
 )

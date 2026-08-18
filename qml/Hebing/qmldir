@@ -5,3 +5,4 @@ AppButton 1.0 AppButton.qml
 AppComboBox 1.0 AppComboBox.qml
 TitleBar 1.0 TitleBar.qml
 TypeIcon 1.0 TypeIcon.qml
+HoverScrollBar 1.0 HoverScrollBar.qml

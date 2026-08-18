@@ -31,6 +31,7 @@ class PreviewVM(QObject):
     previewColWidthsChanged = pyqtSignal()
     sortModeLabelsChanged = pyqtSignal()
     outputColumnsChanged = pyqtSignal()
+    currentSheetChanged = pyqtSignal()
 
     def __init__(self, file_paths: list[str], parent=None):
         super().__init__(parent)
@@ -169,6 +170,14 @@ class PreviewVM(QObject):
     @pyqtProperty("QStringList", notify=outputColumnsChanged)
     def outputColumns(self):
         return self._output_columns
+
+    @pyqtProperty(str, notify=currentSheetChanged)
+    def currentPath(self):
+        return self._current_key[0] if self._current_key else ""
+
+    @pyqtProperty(str, notify=currentSheetChanged)
+    def currentSheet(self):
+        return self._current_key[1] if self._current_key else ""
 
     def _load_files(self):
         for path in self._file_paths:
@@ -635,7 +644,10 @@ class PreviewVM(QObject):
             self.canAddSortChanged.emit()
 
     def _show_sheet(self, path: str, sname: str):
+        prev = self._current_key
         self._current_key = (path, sname)
+        if prev != self._current_key:
+            self.currentSheetChanged.emit()
         df = self.file_data[path].get(sname)
         if df is None:
             return

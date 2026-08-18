@@ -25,7 +25,7 @@
 |------|------|
 | `qml/MainWindow.qml` | 主窗：文件列表、选项、合并、日志 |
 | `qml/PreviewWindow.qml` | 预览：树、共有列、列网格、预览表、去重/排序 |
-| `qml/Hebing/*` | 设计令牌与可复用控件 |
+| `qml/Hebing/*` | 设计令牌与可复用控件（含 `HoverScrollBar`：悬停显、移开隐） |
 
 要点：
 
@@ -39,7 +39,7 @@
 |----|------|
 | `MainVM` | 文件增删、拖放、打开预览、调度 `MergeWorker`、原生图标/模糊/圆角 |
 | `PreviewVM` | 读表头预览、副表/列勾选、共有列、去重/排序规则、确认结果 |
-| `DictListModel` | 通用 dict 行模型，role 名即 QML 属性名。勾选类更新用 `set_fields` / `sync_rows`，避免 `reset_rows` 把 ListView 滚回顶部 |
+| `DictListModel` | 通用 dict 行模型。勾选用 `set_fields` / `sync_rows`；文件列表用 `append_row` / `remove_row` / `move_row`，避免 `reset_rows` 把滚动打回顶部 |
 
 ## 业务层
 
@@ -51,6 +51,7 @@
 ## 打包
 
 - Spec：`icon='hb.ico'`、`version='hb_file_info.txt'`、`datas` 含 `qml/` 与 `hb.ico`
+- 依赖交给 PyInstaller 官方 hook，**不要** `collect_all(pandas/numpy)`（会把 tests 打进包）
 - 运行时资源：`resource_path` / `sys._MEIPASS`
 
 ## 版号

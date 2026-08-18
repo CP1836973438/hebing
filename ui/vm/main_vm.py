@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 from ui.vm.models import DictListModel
 from ui.vm.preview_vm import PreviewVM
-from utils.app_icon import apply_win32_taskbar_icon, resource_path
+from utils.app_icon import DwmMargins, apply_win32_taskbar_icon, resource_path
 from utils.file_ops import open_path, reveal_in_explorer
 from version import __version__
 from workers.merge_worker import MergeWorker
@@ -147,7 +147,6 @@ class MainVM(QObject):
             return
         try:
             import ctypes
-            from ui.widgets import MARGINS
 
             class ACCENTPOLICY(ctypes.Structure):
                 _fields_ = [
@@ -165,7 +164,7 @@ class MainVM(QObject):
                 ]
 
             hwnd = int(window.winId())
-            m = MARGINS()
+            m = DwmMargins()
             m.leftWidth = m.rightWidth = m.topHeight = m.bottomHeight = -1
             ctypes.windll.dwmapi.DwmExtendFrameIntoClientArea(hwnd, ctypes.byref(m))
             accent = ACCENTPOLICY()
@@ -197,11 +196,10 @@ class MainVM(QObject):
             QTimer.singleShot(0, app.quit)
 
     # ── file list ─────────────────────────────────────────────────────
-    def _rebuild_files(self):
-        self._file_model.reset_rows([
-            {"path": p, "name": os.path.basename(p), "selected": False}
-            for p in self._files
-        ])
+    def _file_row(self, path: str, selected: bool = False):
+        return {"path": path, "name": os.path.basename(path), "selected": selected}
+
+    def _notify_files_changed(self):
         self.titleChanged.emit()
 
     def _append_log(self, line: str):
@@ -217,10 +215,11 @@ class MainVM(QObject):
         for f in files:
             if f not in self._files:
                 self._files.append(f)
+                self._file_model.append_row(self._file_row(f))
                 self._append_log(f"【手动添加】{f}")
                 added = True
         if added:
-            self._rebuild_files()
+            self._notify_files_changed()
 
     @pyqtSlot("QVariantList")
     def addDroppedFiles(self, urls):
@@ -234,10 +233,11 @@ class MainVM(QObject):
                 continue
             if path not in self._files:
                 self._files.append(path)
+                self._file_model.append_row(self._file_row(path))
                 self._append_log(f"【拖拽成功】已添加：{path}")
                 added += 1
         if added:
-            self._rebuild_files()
+            self._notify_files_changed()
 
     @staticmethod
     def _coerce_local_path(item) -> str:
@@ -265,23 +265,22 @@ class MainVM(QObject):
 
     @pyqtSlot()
     def removeSelectedFiles(self):
-        keep = []
         removed = False
-        for i, path in enumerate(self._files):
+        for i in range(len(self._files) - 1, -1, -1):
             row = self._file_model.row_at(i)
             if row and row.get("selected"):
+                self._files.pop(i)
+                self._file_model.remove_row(i)
                 removed = True
-                continue
-            keep.append(path)
         if removed:
-            self._files = keep
-            self._rebuild_files()
+            self._notify_files_changed()
             self._append_log("【配置变更】已移除选中文件。")
 
     @pyqtSlot()
     def clearFiles(self):
         self._files.clear()
-        self._rebuild_files()
+        self._file_model.reset_rows([])
+        self._notify_files_changed()
         self._append_log("【配置变更】文件列表已清空。")
 
     @pyqtSlot(int)
@@ -289,7 +288,8 @@ class MainVM(QObject):
         if not (0 <= index < len(self._files)):
             return
         path = self._files.pop(index)
-        self._rebuild_files()
+        self._file_model.remove_row(index)
+        self._notify_files_changed()
         self._append_log(f"【配置变更】已移除：{os.path.basename(path)}")
 
     @pyqtSlot(int)
@@ -306,7 +306,7 @@ class MainVM(QObject):
             return
         path = self._files.pop(index)
         self._files.insert(0, path)
-        self._rebuild_files()
+        self._file_model.move_row(index, 0)
         self._append_log(f"【顺序调整】{os.path.basename(path)} 已移到最前")
 
     @pyqtSlot(int)
@@ -315,7 +315,7 @@ class MainVM(QObject):
             return
         path = self._files.pop(index)
         self._files.append(path)
-        self._rebuild_files()
+        self._file_model.move_row(index, len(self._files) - 1)
         self._append_log(f"【顺序调整】{os.path.basename(path)} 已移到最后")
 
     @pyqtSlot()

@@ -8,6 +8,16 @@ import sys
 from PyQt6.QtGui import QIcon
 
 
+class DwmMargins(ctypes.Structure):
+    """DWMWA frame margins（无边框窗口毛玻璃）。"""
+    _fields_ = [
+        ("leftWidth", ctypes.c_int),
+        ("rightWidth", ctypes.c_int),
+        ("topHeight", ctypes.c_int),
+        ("bottomHeight", ctypes.c_int),
+    ]
+
+
 def resource_path(name: str) -> str:
     """开发目录与 PyInstaller 打包后均可定位资源。"""
     if getattr(sys, "frozen", False):

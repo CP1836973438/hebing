@@ -152,6 +152,8 @@ ApplicationWindow {
                                 spacing: 2
                                 focus: true
                                 Keys.onDeletePressed: { if (win.hasVm) appVm.removeSelectedFiles() }
+                                HoverHandler { id: fileHover }
+                                ScrollBar.vertical: HoverScrollBar { areaHovered: fileHover.hovered }
                                 add: Transition {
                                     NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160 }
                                     NumberAnimation { property: "x"; from: -12; to: 0; duration: 180; easing.type: Easing.OutCubic }
